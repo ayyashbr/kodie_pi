@@ -1,0 +1,109 @@
+{
+  "name": "KODIE - Triagem de mensagens",
+  "nodes": [
+    {
+      "id": "cc27b0c3-8920-41d6-9caa-f0303f09ccf9",
+      "name": "Receber mensagem",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "kodie",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "webhookId": "5f01bd27-6568-4df7-9432-d4af83f4e89d"
+    },
+    {
+      "id": "186f2a1b-2d54-497d-af7a-4c6887f346e1",
+      "name": "Classificar com IA",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        250,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8000/classificar",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ mensagem: $json.body.mensagem }) }}",
+        "options": {
+          "timeout": 90000
+        }
+      }
+    },
+    {
+      "id": "a26829f4-19ee-4da6-afa6-2d16d74d8e27",
+      "name": "Definir setor",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        500,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const setores = { DUVIDA: 'Atendimento', RECLAMACAO: 'Ouvidoria', SOLICITACAO: 'Operações' };\nreturn $input.all().map(item => ({ json: { ...item.json, setor_destino: setores[item.json.categoria] || 'Revisão manual' } }));"
+      }
+    },
+    {
+      "id": "d2ac5a0b-4ac8-4fe7-991b-5099125b99c1",
+      "name": "Responder",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        750,
+        0
+      ],
+      "parameters": {
+        "respondWith": "firstIncomingItem",
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Receber mensagem": {
+      "main": [
+        [
+          {
+            "node": "Classificar com IA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Classificar com IA": {
+      "main": [
+        [
+          {
+            "node": "Definir setor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Definir setor": {
+      "main": [
+        [
+          {
+            "node": "Responder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}
