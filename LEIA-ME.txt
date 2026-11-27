@@ -1,1 +1,3 @@
-Adicione aqui os prints reais da execução e dos nodes.
+KODIE — Classificador inteligente de mensagens
+Consulte README.md para instalação e execução e Documentacao_KODIE.pdf para as evidências dos testes.
+Não publique o arquivo .env com a chave de API.
